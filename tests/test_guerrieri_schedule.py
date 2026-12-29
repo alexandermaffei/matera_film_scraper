@@ -26,6 +26,13 @@ contentRendered = true;
 """
 
 
+class GuerrieriTitleTests(unittest.TestCase):
+    def test_js_unicode_escape_in_title_becomes_hyphen(self):
+        page = FIXTURE.replace("Sheep in the Box", "The Debut \\u2013 La grande occasione")
+        titles = [f["titolo"] for f in parse_guerrieri_listing_html(page, today=date(2026, 9, 1))]
+        self.assertIn("The Debut - La grande occasione", titles)
+
+
 class GuerrieriScheduleTests(unittest.TestCase):
     def test_parse_day_month(self):
         today = date(2026, 9, 1)

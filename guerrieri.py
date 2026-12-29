@@ -168,7 +168,9 @@ def unescape_js_html_string(raw: str) -> str:
     text = text.replace("\\t", "\t")
     text = text.replace('\\"', '"')
     text = text.replace("\\'", "'")
-    return text
+    # Sequenze JS \uXXXX (es. \u2013), comprese le coppie surrogate.
+    text = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), text)
+    return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
 
 
 def extract_embedded_listing_html(page_html: str) -> str:
@@ -211,6 +213,7 @@ def _orari_rows(article) -> Dict[str, str]:
 def parse_guerrieri_article(article, today: Optional[date] = None) -> Optional[Dict[str, Any]]:
     title_el = article.select_one(".movie-main-title-elemento")
     title = title_el.get_text(strip=True) if title_el else ""
+    title = re.sub("[\u2013\u2014]", "-", title)
     if not title:
         return None
 
