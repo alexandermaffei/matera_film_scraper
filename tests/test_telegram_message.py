@@ -72,6 +72,30 @@ def sample_multi_cinema_data():
     }
 
 
+class TestOriginalVersionWindow(unittest.TestCase):
+    def _message(self, vo_schedule):
+        it = [{"data": "2027-01-01", "orari": ["19:30"]}]
+        film = {
+            "titolo": "Werwulf",
+            "lingua_originale": True,
+            "programmazione": it + vo_schedule,
+            "programmazione_vo": vo_schedule,
+            "programmazione_non_vo": it,
+        }
+        return format_telegram_message({"cinema": [{"cinema": "Red Carpet Cinema", "film": [film]}]})
+
+    def test_vo_show_outside_window_is_not_listed_as_vo(self):
+        msg = self._message([])
+        self.assertNotIn("VERSIONE ORIGINALE", msg)
+        self.assertNotIn(" —", msg)
+        self.assertIn("1 gen 19:30", msg)
+
+    def test_vo_show_inside_window_has_its_time(self):
+        msg = self._message([{"data": "2027-01-04", "orari": ["19:30"]}])
+        vo_section = msg.split("PROIEZIONI IN ITALIANO")[0]
+        self.assertIn("4 gen 19:30", vo_section)
+
+
 class TestRatingStars(unittest.TestCase):
     def test_rating_to_stars(self):
         self.assertEqual(rating_to_stars(4), "★★★★☆")

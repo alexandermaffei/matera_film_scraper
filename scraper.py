@@ -1087,9 +1087,6 @@ def _build_telegram_message(data: Dict[str, Any], level: int = 0) -> str:
             tmdb_v = film.get("voto_tmdb")
             if tmdb_v is not None:
                 meta["voto_tmdb"] = tmdb_v
-            if film.get("lingua_originale") is True:
-                vo_keys.add(key)
-
             def add_times(target, prog_list):
                 for prog in prog_list:
                     date = prog.get("data")
@@ -1100,6 +1097,14 @@ def _build_telegram_message(data: Dict[str, Any], level: int = 0) -> str:
             add_times(films_all, film.get("programmazione", []))
             add_times(films_vo, film.get("programmazione_vo", []))
             add_times(films_non_vo, film.get("programmazione_non_vo", []))
+
+            # In sezione VO solo se c'è almeno uno spettacolo VO nella finestra.
+            if film.get("lingua_originale") is True:
+                if "programmazione_vo" not in film and "programmazione_non_vo" not in film:
+                    add_times(films_vo, film.get("programmazione", []))
+                    vo_keys.add(key)
+                elif film.get("programmazione_vo"):
+                    vo_keys.add(key)
 
     def format_times(times: List[str]) -> str:
         if len(times) >= compact_min:
